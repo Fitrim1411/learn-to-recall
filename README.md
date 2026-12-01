@@ -1,8 +1,8 @@
 # LearnToRecall: Chat With Your Textbook
 
-Upload a school textbook PDF, ask questions and get answers that **cite the page**, then turn pages into **flashcards**. It runs fully on a Mac (Apple Silicon) with no cloud and no internet once the models are downloaded.
+A native macOS app: open a school textbook PDF, get **flashcards** for any pages, and chat with the **whole book**. Every answer cites the page. It runs fully on a Mac (Apple Silicon) with no cloud and no internet once the models are downloaded.
 
-**[Watch the 48 s demo](media/learntorecall-demo.mp4)**
+**[Watch the demo](media/learntorecall-demo.mp4)**: a real screen recording of the macOS app (1:47, with the generation wait cut).
 
 ![app](media/app.png)
 
@@ -52,7 +52,9 @@ Flashcards use the same model: each page becomes 3 Q&A cards in JSON, about 7 s 
 ```
 ltr/pipeline.py      read, chunk, hybrid index (~70 lines, numpy instead of a vector DB)
 ltr/llm.py           grounded answer + flashcard prompts
-app.py, index.html   local web app
+app.py               FastAPI backend (serves the Mac app and a small web UI)
+mac-app/             SwiftUI macOS app: generate a deck, study, chat
+index.html           web UI for trying it without Xcode
 benchmark/           question generation, retrieval + grounding checks, results.md
 ```
 
@@ -60,7 +62,8 @@ benchmark/           question generation, retrieval + grounding checks, results.
 
 ```bash
 pip install -r requirements.txt
-python app.py                                   # http://localhost:8000, then upload a PDF
+python app.py            # backend on http://localhost:8000
+open mac-app/main-study-app.xcodeproj   # run the macOS app (or use the web UI at localhost:8000)
 ```
 
 The first run downloads Gemma 3 4B (about 4.5 GB) and the embedder (about 470 MB). To reproduce the benchmark, download the textbook from [buku.kemdikbud.go.id](https://buku.kemdikbud.go.id) (it isn't redistributed here), then run:
@@ -72,4 +75,4 @@ python benchmark/answers.py   IPS_BS_KLS_VII_Rev.pdf
 
 ## Background
 
-This was a team project at the Apple Developer Institute (AI/ML, Challenge 1). v1 had the ingestion engine, the hybrid RRF store, the grounded prompt and the Qwen2.5-VL flashcards. This v2 is a compact rewrite by Fitri Maharani that keeps those ideas, measures them, and fixes what the numbers showed.
+This was a team project at the Apple Developer Institute (AI/ML, Challenge 1). v1 had the ingestion engine, the hybrid RRF store, the grounded prompt and the Qwen2.5-VL flashcards. The SwiftUI macOS app in `mac-app/` was built by teammate Khresna Sariyanto. This v2 is by Fitri Maharani: a compact rewrite of the backend that keeps those ideas, measures them, and fixes what the numbers showed. It also adds a few app fixes: a back button, chat for new decks, typed page ranges, and running MLX on one thread so background flashcard jobs don't crash the GPU.
