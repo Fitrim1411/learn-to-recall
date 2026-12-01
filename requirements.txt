@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+PyMuPDF
+rank-bm25
+numpy
+sentence-transformers
+mlx-lm
